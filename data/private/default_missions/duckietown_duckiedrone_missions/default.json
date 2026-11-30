@@ -3,6 +3,23 @@
         "blocks": [
             {
                 "shape": {
+                    "rows": 1,
+                    "cols": 8
+                },
+                "renderer": "Duckiedrone_FlightMode",
+                "title": "Flight Mode",
+                "subtitle": "Manual flight or auto hover",
+                "args": {
+                    "ros_hostname": "",
+                    "containers": "optical-flow,pid-controller",
+                    "state_topic": "/mavros/state",
+                    "set_mode_service": "/mavros/set_mode",
+                    "link_topic": "/live_tap/link",
+                    "flow_heartbeat_topic": "~/optical_flow_node/heartbeat"
+                }
+            },
+            {
+                "shape": {
                     "rows": 4,
                     "cols": 5
                 },
@@ -30,6 +47,7 @@
                     "ros_hostname": "",
                     "arming_service": "/mavros\/cmd\/arming",
                     "kill_switch": "/mavros\/cmd\/command",
+                    "controller": "~/pid_controller_node",
 					"set_mode_service": "/mavros\/set_mode",
 					"state_topic": "/mavros\/state",
                     "frequency": 10,
@@ -75,6 +93,21 @@
 					"background_color": "#fff"
 				}
 			},
+            {
+                "shape": {
+                    "rows": 3,
+                    "cols": 8
+                },
+                "renderer": "Duckiedrone_Hover",
+                "title": "Auto Hover",
+                "subtitle": "Optical flow and height controller",
+                "args": {
+                    "ros_hostname": "",
+                    "controller": "~/pid_controller_node",
+                    "state_topic": "/mavros/state",
+                    "altitude_topic": "~/altitude_node/altitude"
+                }
+            },
             {
                 "shape": {
                     "rows": 2,

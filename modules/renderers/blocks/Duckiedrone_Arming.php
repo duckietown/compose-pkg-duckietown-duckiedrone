@@ -30,6 +30,12 @@ class Mavros_Arming extends BlockRenderer {
             "mandatory" => True,
             "default" => "/mavros/cmd/command"
         ],
+        "controller" => [
+            "name" => "Hover controller node (arms and disarms in AUTO HOVER)",
+            "type" => "text",
+            "mandatory" => False,
+            "default" => "~/pid_controller_node"
+        ],
         "set_mode_service" => [
             "name" => "Set Mode Service",
             "type" => "text",
@@ -113,10 +119,12 @@ class Mavros_Arming extends BlockRenderer {
         $ros_hostname = $args['ros_hostname'] ?? null;
         $ros_hostname = ROS::sanitize_hostname($ros_hostname);
         $connected_evt = ROS::get_event(ROS::$ROSBRIDGE_CONNECTED, $ros_hostname);
+        $controller = rtrim($args['controller'] ?? '~/pid_controller_node', '/');
         ?>
 
         <!-- Include ROS -->
         <script src="<?php echo Core::getJSscriptURL('rosdb.js', 'ros') ?>"></script>
+        <script src="<?php echo Core::getJSscriptURL('drone_hover.js', 'duckietown_duckiedrone') ?>"></script>
 
         <script type="text/javascript">
             let _MODE_STABILIZED = 'STABILIZED';
@@ -129,6 +137,17 @@ class Mavros_Arming extends BlockRenderer {
             let isArmed = false;
             let currentMode = null;   // unknown until first /mavros/state message
             let _syncing = false;     // true while programmatically updating toggles — suppress change handlers
+            let flightAuto = null;    // set by the Flight Mode bar; null when the page has none
+
+            // MANUAL FLIGHT shows only STABILIZED, AUTO HOVER only OFFBOARD
+            function apply_flight_mode(flight) {
+                flightAuto = flight ? !!flight.auto : null;
+                let grp = $('#<?php echo $id ?> #drone_mode_selector');
+                grp.find('button[data-mode="' + _MODE_STABILIZED + '"]').toggle(flightAuto !== true);
+                grp.find('button[data-mode="' + _MODE_OFFBOARD + '"]').toggle(flightAuto !== false);
+            }
+            $(document).on('duckiedrone-flight-mode', function (_, flight) { apply_flight_mode(flight); });
+            apply_flight_mode(window.duckiedrone_flight);
 
             $(document).on("<?php echo $connected_evt ?>", function (evt) {
                 let arming_srv = new ROSLIB.Service({
@@ -280,7 +299,16 @@ class Mavros_Arming extends BlockRenderer {
                     if (_syncing) return;
                     let checked = !isArmed;
                     console.log("Arming toggle changed. Setting armed to:", checked);
-                    
+
+                    if (flightAuto === true) {
+                        // AUTO HOVER: the controller arms (OFFBOARD + heading hold) and disarms;
+                        // its answer shows in the Auto Hover card
+                        $('#<?php echo $id ?> #arming_status_message').text('');
+                        DuckiedroneHover.call(window.ros['<?php echo $ros_hostname ?>'], '<?php echo $controller ?>',
+                            checked ? 'arm' : 'disarm', function () {});
+                        return;
+                    }
+
                     // Clear previous status message
                     $('#<?php echo $id ?> #arming_status_message').text('');
                     set_arming_ui(checked);
