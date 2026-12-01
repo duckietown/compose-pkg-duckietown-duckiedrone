@@ -14,7 +14,8 @@ window.DuckiedroneHover = window.DuckiedroneHover || (function () {
         [/^nudge (up|down) to ([0-9.]+) m/, function (m) { return 'Going ' + m[1] + ' to ' + cm(m[2]) + '.'; }],
         [/^top: holding ([0-9.]+) m/, function (m) { return 'Already at the top: ' + cm(m[1]) + '.'; }],
         [/^bottom: holding ([0-9.]+) m/, function (m) { return 'Already at the bottom: ' + cm(m[1]) + '.'; }],
-        [/^busy: next nudge/, function () { return 'Wait: the drone is still moving.'; }],
+        [/^busy/, function () { return 'Wait: the drone is still moving.'; }],
+        [/^no flow/, function () { return 'Cannot move: optical flow has no speed reading.'; }],
         [/^not hovering/, function () { return 'Nudges work once it hovers.'; }],
         [/^velocity control is off/, function () { return 'Cannot move: position hold is off.'; }],
         [/^not armed in OFFBOARD/, function () { return 'Cannot take off: press ARM first.'; }],
@@ -42,6 +43,8 @@ window.DuckiedroneHover = window.DuckiedroneHover || (function () {
 
     // action: arm, takeoff, land, disarm, nudge_<forward|back|left|right|up|down>. done(ok, plain_text)
     function call(ros, controller, action, done) {
+        // this tab now flies the drone: it sends the link heartbeat (Flight Mode bar)
+        sessionStorage.setItem('duckiedrone_pilot', '1');
         let srv = new ROSLIB.Service({
             ros: ros,
             name: controller + '/' + action,

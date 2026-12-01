@@ -138,6 +138,7 @@ class Mavros_Arming extends BlockRenderer {
             let currentMode = null;   // unknown until first /mavros/state message
             let _syncing = false;     // true while programmatically updating toggles — suppress change handlers
             let flightAuto = null;    // set by the Flight Mode bar; null when the page has none
+            const signedIn = <?php echo Core::isUserLoggedIn() ? 'true' : 'false' ?>;
 
             // MANUAL FLIGHT shows only STABILIZED, AUTO HOVER only OFFBOARD
             function apply_flight_mode(flight) {
@@ -303,6 +304,10 @@ class Mavros_Arming extends BlockRenderer {
                     if (flightAuto === true) {
                         // AUTO HOVER: the controller arms (OFFBOARD + heading hold) and disarms;
                         // its answer shows in the Auto Hover card
+                        if (!signedIn) {
+                            $('#<?php echo $id ?> #arming_status_message').text('Sign in to fly.');
+                            return;
+                        }
                         $('#<?php echo $id ?> #arming_status_message').text('');
                         DuckiedroneHover.call(window.ros['<?php echo $ros_hostname ?>'], '<?php echo $controller ?>',
                             checked ? 'arm' : 'disarm', function () {});

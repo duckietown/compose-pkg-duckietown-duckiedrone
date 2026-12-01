@@ -80,7 +80,7 @@ class Duckiedrone_Hover extends BlockRenderer {
             </div>
             <div class="drone-hv-sec drone-hv-says">
                 <div class="drone-hv-head">Drone says</div>
-                <div class="drone-hv-say">
+                <div class="drone-hv-say" role="status" aria-live="polite">
                     <div class="drone-hv-now" id="hv_msg"></div>
                     <div class="drone-hv-why" id="hv_why"></div>
                 </div>
@@ -125,7 +125,10 @@ class Duckiedrone_Hover extends BlockRenderer {
                     else say('Holding at ' + hv.target + ' cm.', 'Press an arrow to nudge it.');
                 }
                 let can = signed_in && hv.ready && ros !== null;
-                $el('.drone-hv-fbtn').prop('disabled', !can);
+                $el('.drone-hv-fbtn[data-action="takeoff"]').prop('disabled', !can);
+                // LAND stays available while the controller runs, also when optical flow stopped
+                $el('.drone-hv-fbtn[data-action="land"]').prop('disabled',
+                    !(signed_in && ros !== null && (hv.ready || !!window.duckiedrone_hover_active)));
                 $el('.drone-hv-nb').each(function () {
                     let d = $(this).data('nudge');
                     let off = !can || !hv.armed || !hv.airborne || hv.landing ||
@@ -152,6 +155,8 @@ class Duckiedrone_Hover extends BlockRenderer {
                 hv.ready = !!(flight && flight.ready);
                 if (!hv.ready) idle();
                 if (!signed_in) say('Sign in to fly.', '', true);
+                else if (flight && flight.checking) say('Checking the controller...', 'LAND works if it is flying.');
+                else if (flight && flight.degraded) say('Optical flow stopped: press LAND.', 'TAKE OFF and the arrows need optical flow.', true);
                 else if (flight && flight.auto && !hv.ready) say('Starting optical flow and the controller...', '');
                 else if (hv.ready) at_rest();
                 render();
