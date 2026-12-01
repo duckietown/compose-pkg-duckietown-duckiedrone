@@ -15,7 +15,7 @@ window.DuckiedroneHover = window.DuckiedroneHover || (function () {
         [/^top: holding ([0-9.]+) m/, function (m) { return 'Already at the top: ' + cm(m[1]) + '.'; }],
         [/^bottom: holding ([0-9.]+) m/, function (m) { return 'Already at the bottom: ' + cm(m[1]) + '.'; }],
         [/^busy/, function () { return 'Wait: the drone is still moving.'; }],
-        [/^no flow/, function () { return 'Cannot move: optical flow has no speed reading.'; }],
+        [/^no flow:/, function () { return 'Cannot move: optical flow has no speed reading.'; }],
         [/^not hovering/, function () { return 'Nudges work once it hovers.'; }],
         [/^velocity control is off/, function () { return 'Cannot move: position hold is off.'; }],
         [/^not armed in OFFBOARD/, function () { return 'Cannot take off: press ARM first.'; }],
