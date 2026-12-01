@@ -202,6 +202,9 @@ class Duckiedrone_Control extends BlockRenderer {
                 &nbsp;&middot;&nbsp; <b>&uarr;</b> / <b>&darr;</b> Throttle
                 &nbsp;&middot;&nbsp; <b>Space</b> Disarm
             </p>
+            <p class="drone-rc-hint drone-rc-paused" style="display: none">
+                <b>Paused:</b> hover mode is on. Stop hover mode to fly with the joystick.
+            </p>
         </div>
         
         <!-- Include ROS -->
@@ -684,6 +687,8 @@ class Duckiedrone_Control extends BlockRenderer {
                     'arrowup', 'arrowdown', 'arrowleft', 'arrowright'];
 
                 $(document).on("keyup", (e) => {
+                    // AUTO HOVER: the keys are not ours (Space must not disarm in the air)
+                    if (window.duckiedrone_hover_active) return;
                     let key = e.key.toLowerCase();
                     if (CONTROL_KEYS.indexOf(key) >= 0) {
                         e.preventDefault();
@@ -692,6 +697,7 @@ class Duckiedrone_Control extends BlockRenderer {
                 });
 
                 $(document).on("keydown", (e) => {
+                    if (window.duckiedrone_hover_active) return;
                     let key = e.key.toLowerCase();
                     if (CONTROL_KEYS.indexOf(key) >= 0) {
                         e.preventDefault();
@@ -705,7 +711,18 @@ class Duckiedrone_Control extends BlockRenderer {
                     }
                 });
                 
+                // the hover controller sends PX4 its own neutral joystick while it runs
+                function apply_hover_mode(active) {
+                    joy_keys.clear();
+                    if (active) joy_stick.SetPosition(0, -100);
+                    $('#<?php echo $id ?> .drone-rc-hint').not('.drone-rc-paused').toggle(!active);
+                    $('#<?php echo $id ?> .drone-rc-paused').toggle(active);
+                }
+                $(document).on('duckiedrone-hover-mode', function (_, active) { apply_hover_mode(active); });
+                apply_hover_mode(!!window.duckiedrone_hover_active);
+
                 function main_loop() {
+                    if (window.duckiedrone_hover_active) return;
                     let front = joy_keys.has("w");
                     let back = joy_keys.has("s");
                     let left = joy_keys.has("a");
