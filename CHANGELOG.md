@@ -1,3 +1,8 @@
+## 2.2.10 (December 01, 2026)
+  - feat(mission-control): fly the optical flow hover from the dashboard
+  - fix(mission-control): keep LAND and the link safe in every flight state
+  - fix(mission-control): show the takeoff refusal when optical flow is missing
+
 ## 2.2.9 (October 27, 2026)
   - feat(mission-control): polish Duckiedrone cards onto the shared dashboard chrome
   - fix(mission-control): keep Arm, Battery, and Remote Control on a 1080p screen
